@@ -1,0 +1,24 @@
+# Workspace metadata and imported conversations
+.replit
+.replitignore
+replit.md
+.replit-artifact/
+.agents/
+.local/
+.cache/
+.conversation/
+.config/
+.upm/
+attached_assets/
+node_modules/
+.env*
+# Build products, device logs, editor files
+dist/
+*.zip
+*.log
+*.tmp
+*.bak
+__pycache__/
+.DS_Store
+.idea/
+.vscode/
