@@ -49,13 +49,21 @@ def files(name):
 done
 '''
     parts['customize.sh'] = guard.encode() + parts['customize.sh']
+    if name != WAKE:
+        shared = module('shared')
+        parts['post-fs-data.sh'] = (shared / 'post-fs-data.sh').read_bytes()
+        parts['customize.sh'] += b'\n' + (shared / 'install-mounts.sh').read_bytes()
+        parts['action.sh'] = parts['action.sh'].replace(b'esac\n', b'esac\nif [ -f skip_mount ]; then cat mount.log || echo "Early mount log missing; reboot fully."; fi\n', 1)
+        if name == KEYS:
+            parts['service.sh'] = (src / 'service.sh').read_bytes()
+            parts['customize.sh'] += b'set_perm "$MODPATH/service.sh" 0 0 0755\n'
     return parts
 
 
 def build(name):
     parts = files(name)
     meta = dict(line.split('=', 1) for line in parts['module.prop'].decode().splitlines())
-    if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, '1.2.1', '121', 'abrendan'):
+    if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, '1.3', '130', 'abrendan'):
         raise ValueError(f'Check metadata: {name}')
     path = OUT / (NAMES[name] + '.zip')
     with ZipFile(path, 'w') as archive:

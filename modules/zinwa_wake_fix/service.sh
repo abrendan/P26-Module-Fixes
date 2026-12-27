@@ -13,6 +13,9 @@ start() {
   if [ -f space.sh ]; then
     sh space.sh apply || echo 'Keyboard overlay failed. Run Action for current state.'
   fi
+  if [ -f keyboard-check.sh ]; then
+    sh ./keyboard-check.sh || echo "Physical keyboard check failed."
+  fi
   sh proximity.sh restore || echo 'Check outstanding proximity test in README.'
   face=no; ambient=no
   for delay in 0 3 10 20; do

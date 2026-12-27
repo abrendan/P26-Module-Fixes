@@ -1,4 +1,4 @@
-ui_print "Zinwa Keyboard Wake Fix 1.2.1 by abrendan"
+ui_print "Zinwa Keyboard Wake Fix 1.3 by abrendan"
 [ "$BOOTMODE" = true ] || abort 'Install from your root manager while Android is running.'
 [ "$(getprop ro.build.version.sdk)" = 37 ] || abort 'Android 17 only.'
 case "$(getprop ro.product.device)" in P26|Q25|p26|q25) ;; *) abort 'Only Zinwa P26/Q25 supported.';; esac
@@ -68,4 +68,4 @@ set_perm_recursive "$MODPATH/system" 0 0 0755 0644 u:object_r:system_file:s0
 case "$idc" in /vendor/*) set_perm "$dest" 0 0 0644 u:object_r:vendor_file:s0;; esac
 set_perm "$MODPATH/action.sh" 0 0 0755
 ui_print "- Target: $idc"
-ui_print '- Reboot with module mounts enabled. Action checks configuration.'
+ui_print '- Reboot. Action checks configuration.'

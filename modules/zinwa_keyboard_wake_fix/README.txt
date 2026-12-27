@@ -1,6 +1,6 @@
-Zinwa Keyboard Wake Fix 1.2.1 by abrendan | Android 17, LineageOS 24, P26 / Q25
+Zinwa Keyboard Wake Fix 1.3 by abrendan | Android 17, LineageOS 24, P26 / Q25
 
-Install from Magisk, KernelSU or APatch's modules screen while booted, then reboot. Requires working systemless file mounts (a compatible mounting metamodule on KernelSU versions that require one). Not for recovery or fastboot. Disable competing keyboard layout modules first. If a separate configuration needs to be kept, do not stack these modules. Reinstall after removing this module and rebooting following a major ROM layout change.
+Install from Magisk, KernelSU or APatch's modules screen while booted, then reboot. KernelSU-Next uses built-in mounts without a helper. Magisk and APatch use native mounts. Not for recovery or fastboot. Disable competing keyboard layout modules first. If a separate configuration needs to be kept, do not stack these modules. Reinstall after removing this module and rebooting following a major ROM layout change.
 
 The installer requires a unique internal platform QWERTY event device. It reads the live Event Hub paths, preserves existing IDC settings and sets keyboard.doNotWakeByDefault = 1. Where typing keys have explicit WAKE or WAKE_DROPPED tokens, it selects a private key layout copy without those tokens. POWER and WAKEUP entries are retained. No global Generic.kl edit, interrupt masking, background service, authentication or lock-screen changes. No action needed each boot.
 

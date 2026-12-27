@@ -1,4 +1,4 @@
-Zinwa Wake Fix 1.2.1 by abrendan | P26/Q25 | LineageOS 24, Android 17
+Zinwa Wake Fix 1.3 by abrendan | P26/Q25 | LineageOS 24, Android 17
 
 Install or update from Magisk, KernelSU or APatch, then reboot. Not for recovery.
 This is an experimental workaround for PIN entry snapping closed. It does not unlock the phone, replace Keyguard or enter any credentials.

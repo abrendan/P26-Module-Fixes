@@ -1,6 +1,6 @@
 id=zinwa_wake_fix
 name=Zinwa Wake Fix
-version=1.2.1
-versionCode=121
+version=1.3
+versionCode=130
 author=abrendan
 description=Ambient suppression and face-down guard. Action starts a 60-second proximity sensitivity test; read README first. Normal PIN entry retained.

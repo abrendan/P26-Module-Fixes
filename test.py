@@ -116,15 +116,79 @@ if [ -f /dev/stdout ] || [ -f /dev/stderr ]; then exit 1; fi
                 (self.work / flag).unlink()
 
 
+class StandaloneTests(unittest.TestCase):
+    def test_manager_selection(self):
+        for manager in ['KSU=true', 'APATCH=true', 'MAGISK_VER_CODE=30000']:
+            with self.subTest(manager=manager), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / 'system').mkdir()
+                script = (ROOT / 'shared/install-mounts.sh').read_text()
+                subprocess.run(['sh', '-c', manager + '''; MODPATH=$PWD
+set_perm(){ :; }; ui_print(){ :; }; abort(){ exit 1; }
+''' + script], check=True, cwd=root)
+                self.assertEqual((root / 'payload').is_dir(), manager == 'KSU=true')
+                self.assertEqual((root / 'skip_mount').exists(), manager == 'KSU=true')
+                self.assertEqual((root / 'system').is_dir(), manager != 'KSU=true')
+
+    def simulate(self, mode):
+        # Fake filesystem operations in a private fixture, never issue host mounts.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name)
+        for directory in ['payload/product/overlay', 'payload/vendor/usr/idc', 'stock/product/overlay', 'stock/vendor/usr/idc']:
+            (d / directory).mkdir(parents=True)
+        for marker in ['skip_mount', 'space.sh', mode]:
+            (d / marker).touch()
+        (d / 'target.txt').write_text('/vendor/usr/idc/Q25_keyboard.idc')
+        (d / 'stock/vendor/usr/idc/Q25_keyboard.idc').write_text('original')
+        (d / 'payload/vendor/usr/idc/Q25_keyboard.idc').write_text('patched')
+        (d / 'payload/product/overlay/KeyboardSpace.apk').write_text('overlay')
+        (d / 'stock/product/overlay/Other.apk').write_text('unrelated')
+        script = (ROOT / 'shared/post-fs-data.sh').read_text().replace('target=$1;', 'target=$PWD/stock$1;')
+        mock = '''getprop(){ case $1 in *sdk) echo 37;; *) echo Q25;; esac; }
+chcon(){ :; }; umount(){ echo cleanup; }
+mount(){
+  echo "mount $*"
+  [ ! -f deny ] || return 1
+  case "$2" in
+    bind) cp "$3" "$4";;
+    overlay) [ -f overlay ] && cp "$src" "$target";;
+    rbind) cp -r "$3/." "$4/";;
+    tmpfs|remount,*) return 0;;
+    *) return 1;;
+  esac
+}
+'''
+        run = subprocess.run(['sh', '-c', mock + script], cwd=d, timeout=5)
+        log = (d / 'mount.log').read_text() if (d / 'mount.log').exists() else ''
+        self.assertEqual((d / 'stock/product/overlay/Other.apk').read_text(), 'unrelated')
+        return run.returncode, log
+
+    def test_native_and_mirror_mount_paths(self):
+        for kind in ['overlay', 'mirror']:
+            code, log = self.simulate(kind)
+            self.assertEqual(code, 0, log)
+            self.assertIn('Verified bind: Q25_keyboard.idc', log)
+            self.assertIn(f'Verified {kind}: KeyboardSpace.apk', log)
+
+    def test_mount_denied_or_disabled(self):
+        code, log = self.simulate('deny')
+        self.assertNotEqual(code, 0)
+        self.assertIn('Product overlay mount failed', log)
+        self.assertNotIn('Verified', log)
+        self.assertEqual(self.simulate('disable'), (0, ''))
+
+
 class ReleaseTests(unittest.TestCase):
     def test_packages(self):
         import build
         self.assertEqual(len(build.NAMES), 4)
         for name in build.NAMES:
             parts = build.files(name)
-            self.assertIn(b'version=1.2.1\nversionCode=121\nauthor=abrendan', parts['module.prop'])
+            self.assertIn(b'version=1.3\nversionCode=130\nauthor=abrendan', parts['module.prop'])
             self.assertIn('LICENSE', parts)
-            self.assertEqual('service.sh' in parts, name in (build.AIO, build.WAKE, build.SPACE))
+            self.assertIn('service.sh', parts)
+            self.assertEqual('post-fs-data.sh' in parts, name != build.WAKE)
             self.assertEqual('system/product/overlay/KeyboardSpace.apk' in parts,
                              name in (build.AIO, build.SPACE))
 
