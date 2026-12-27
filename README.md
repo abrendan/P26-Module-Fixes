@@ -1,36 +1,54 @@
 # Zinwa P26 / Q25 root modules
 
-**Version 1.3.2 · abrendan · GNU GPL v3.0**
+**[Download v1.3.2](https://github.com/abrendan/P26-Module-Fixes/releases/tag/v1.3.2)** · by abrendan · [GPL v3.0](LICENSE)
 
-For LineageOS 24 (Android 17, API 37) on the Zinwa P26 and Q25. Install in Magisk, KernelSU-Next or APatch, **not recovery**.
+For rooted Zinwa P26 and Q25 phones running **LineageOS 24 (Android 17)**. Install through KernelSU-Next, Magisk or APatch. KernelSU-Next doesn't need Hybrid Mount or another mounting module.
 
-## Choose one installation method
+## Which problem do you have?
 
-| ZIP | What it does | Guide |
-| --- | --- | --- |
-| `abrendan_AIO_P26_fixes.zip` | All three fixes in one install. Action checks status. | [AIO guide](modules/zinwa_aio/README.txt) |
-| `abrendan_P26_keyboard_space_fix.zip` | Experimental fix for the strip below the keyboard. Action checks whether Android applied it. | [Keyboard Space guide](modules/zinwa_keyboard_space_fix/README.txt) |
-| `abrendan_P26_keyboard_wake_fix.zip` | Prevents ordinary typing keys from requesting screen wake. Does not block firmware-generated wake events. | [Keyboard Wake guide](modules/zinwa_keyboard_wake_fix/README.txt) |
-| `abrendan_P26_wake_fix.zip` | Experimental mitigation for PIN entry closing after swipe-up. Suppresses ambient display and face-down timeouts, not authentication. | [Wake Fix guide](modules/zinwa_wake_fix/README.txt) |
+### The PIN screen closes before you can type
 
-Download the ZIP you want from the project's **Releases**. Do not flash GitHub's source-code archive.
+You wake the phone and swipe up. The PIN keypad appears, then disappears before you can finish entering your PIN. **[Wake Fix](modules/zinwa_wake_fix/README.txt)** tries to keep it open by changing how Android handles ambient display and face-down timeouts. You still need your PIN. Always-on display and screen flashes for notifications may stop working.
 
-1. Choose AIO **or** individual modules. The two existing standalone IDs are unchanged for upgrades. To switch between AIO and standalone, finish any proximity test, remove the old modules and reboot first.
-2. For Keyboard Space or AIO, enable gesture navigation and disable competing navigation overlays. Use a full reboot, not hot installation.
-3. Install and reboot. No Action tap required. Check typing, Back gesture, PIN entry and power-button wake. The space fix applies across keyboards; use Back to dismiss and Settings to switch keyboards. Keyboard-app padding can remain. Disable and reboot before switching to button navigation.
-4. Disable or remove and reboot to revert. Finish any optional proximity trial first. AOD and notification pulses may stop while Wake Fix or AIO is enabled.
+### The physical keyboard wakes the phone in your pocket
 
-**Action differs by module.** Standalone Wake Fix runs the optional 60-second proximity test, which can increase unintended swipes. Other packages report status only. For the optional AIO test see its guide. If keyboard space remains, report the two values printed by Action, not a full system log.
+The screen is off, but an accidental press on a letter or the space bar lights it up. **[Keyboard Wake Fix](modules/zinwa_keyboard_wake_fix/README.txt)** tells Android to ignore ordinary typing keys as wake buttons. The power button still wakes the phone. Some firmware can wake the phone independently of Android.
 
-## KernelSU-Next
+### There's an empty strip below the on-screen keyboard
 
-No Hybrid Mount or other mounting module is required by these packages. The keyboard fixes use an included early boot script on KernelSU-Next. Wake Fix does not mount files. Magisk and APatch use their own mounting support.
+When the keyboard opens, a row with a down arrow and a globe takes up space at the bottom. **[Keyboard Space Fix](modules/zinwa_keyboard_space_fix/README.txt)** removes that row. It requires **gesture navigation**. Swipe back to hide the keyboard and use Settings to switch keyboards. Padding added by the keyboard app itself may remain.
 
-- Update an existing AIO directly with the AIO ZIP. Reboot fully. Do not install any standalone ZIP alongside it.
-- The script checks the files it mounts. It uses file binds for replacements, then a temporary directory of bind mounts for new files, with OverlayFS as a fallback. The original partitions are not edited. Kernel support, SELinux policy and early boot timing can still prevent mounting.
-- Tap **Action** on AIO after boot to check the mount report, keyboard resources and power state. For Keyboard Space, look for `0.0dip` and `true`, then check the actual keyboard. If the report fails, share just the Action output and KernelSU-Next version. No additional helper is needed to run the checks.
-- If the device cannot start normally, use your root manager's safe mode to disable modules before rebooting. Keep a working recovery method available before testing boot changes.
+## Choose your download
 
-## License
+Want all three? Install **[All-in-One (AIO)](modules/zinwa_aio/README.txt)** on its own. Otherwise, pick just the individual fixes you need.
 
-This project is licensed under [GNU GPL v3.0](LICENSE).
+| Download from [release assets](https://github.com/abrendan/P26-Module-Fixes/releases/tag/v1.3.2) | Includes |
+| --- | --- |
+| [abrendan_AIO_P26_fixes.zip](https://github.com/abrendan/P26-Module-Fixes/releases/download/v1.3.2/abrendan_AIO_P26_fixes.zip) | All three fixes |
+| [abrendan_P26_wake_fix.zip](https://github.com/abrendan/P26-Module-Fixes/releases/download/v1.3.2/abrendan_P26_wake_fix.zip) | PIN screen only (unchanged v1.3) |
+| [abrendan_P26_keyboard_wake_fix.zip](https://github.com/abrendan/P26-Module-Fixes/releases/download/v1.3.2/abrendan_P26_keyboard_wake_fix.zip) | Physical keyboard only |
+| [abrendan_P26_keyboard_space_fix.zip](https://github.com/abrendan/P26-Module-Fixes/releases/download/v1.3.2/abrendan_P26_keyboard_space_fix.zip) | On-screen keyboard only |
+
+## Install or update
+
+1. For AIO or Keyboard Space Fix, enable gesture navigation and disable other modules that change the navigation bar. Keep a recovery method available before installing root modules.
+2. In your root manager, open **Modules** and select the downloaded ZIP. Don't extract it, flash it in recovery or use GitHub's **Source code** archive.
+3. Reboot the phone fully. The fixes start automatically.
+
+**Updating the same module?** Install the new ZIP over the old one and reboot. **Switching between AIO and individual modules?** Remove the old selection and reboot before installing the new one. Never combine AIO with individual modules.
+
+## Check the result
+
+On AIO, tap **Action** after boot to see what Android loaded. Check the phone too:
+
+- Wake the phone several times and see whether the PIN screen stays open.
+- Turn the screen off, press a few letters, then check that the power button still wakes it.
+- Open a text field. The strip should be gone. Action should show `0.0dip` and `true`.
+
+**Standalone Wake Fix is different:** its Action button starts an optional 60-second proximity test that can allow accidental swipes. Read the [Wake Fix guide](modules/zinwa_wake_fix/README.txt) first and let the test finish before removing the module.
+
+AIO was tested on a P26 with KernelSU-Next. Android loaded both keyboard changes and confirmed the power settings. The Q25 and other root managers haven't been verified in this test. If something fails, share the relevant Action output, phone model, ROM and root manager version.
+
+## Undo the changes
+
+Disable or remove the module and reboot. Do this before switching back to button navigation if you use AIO or Keyboard Space Fix. If the phone can't start normally, use your root manager's safe mode to disable modules.
