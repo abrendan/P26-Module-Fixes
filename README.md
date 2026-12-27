@@ -1,6 +1,6 @@
 # Zinwa P26 / Q25 root modules
 
-**Version 1.3.1 · abrendan · GNU GPL v3.0**
+**Version 1.3.2 · abrendan · GNU GPL v3.0**
 
 For LineageOS 24 (Android 17, API 37) on the Zinwa P26 and Q25. Install in Magisk, KernelSU-Next or APatch, **not recovery**.
 

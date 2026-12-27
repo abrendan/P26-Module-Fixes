@@ -150,10 +150,16 @@ chcon(){ :; }; umount(){ echo cleanup; }
 mount(){
   echo "mount $*"
   [ ! -f deny ] || return 1
+  case "$1" in
+    --make-private) return 0;;
+    --move) cp -r "$2/." "$3/" || return 1
+      if [ -f lost-stock ]; then rm "$3/Other.apk"; fi
+      if [ -f corrupt ]; then : > "$3/$file"; fi
+      return 0;;
+  esac
   case "$2" in
     bind) cp "$3" "$4";;
     overlay) [ -f overlay ] && cp "$src" "$target";;
-    rbind) cp -r "$3/." "$4/";;
     tmpfs) [ ! -f overlay ] || return 1
       case "$4" in remount,*) [ "$5" = tmpfs ] && [ -n "$6" ] && [ ! -f remount-denied ];; esac;;
     *) return 1;;
@@ -162,7 +168,8 @@ mount(){
 '''
         run = subprocess.run(['sh', '-c', mock + script], cwd=d, timeout=5)
         log = (d / 'mount.log').read_text() if (d / 'mount.log').exists() else ''
-        self.assertEqual((d / 'stock/product/overlay/Other.apk').read_text(), 'unrelated')
+        if mode != 'lost-stock':
+            self.assertEqual((d / 'stock/product/overlay/Other.apk').read_text(), 'unrelated')
         return run.returncode, log
 
     def test_native_and_mirror_mount_paths(self):
@@ -171,6 +178,19 @@ mount(){
             self.assertEqual(code, 0, log)
             self.assertIn('Verified bind: Q25_keyboard.idc', log)
             self.assertIn(f'Verified {kind}: KeyboardSpace.apk', log)
+
+    def test_missing_stock_file_is_rejected(self):
+        code, log = self.simulate('lost-stock')
+        self.assertNotEqual(code, 0)
+        self.assertIn('Original file verification failed:', log)
+        self.assertNotIn('Verified mirror:', log)
+
+    def test_corrupt_published_file_is_rejected(self):
+        code, log = self.simulate('corrupt')
+        self.assertNotEqual(code, 0)
+        self.assertIn('Content verification failed: KeyboardSpace.apk', log)
+        self.assertNotIn('Verified mirror:', log)
+        self.assertEqual(log.count('cleanup'), 2)
 
     def test_mount_denied_or_disabled(self):
         code, log = self.simulate('deny')
@@ -189,7 +209,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(len(build.NAMES), 4)
         for name in build.NAMES:
             parts = build.files(name)
-            expected = b'1.3\nversionCode=130' if name == build.WAKE else b'1.3.1\nversionCode=131'
+            expected = b'1.3\nversionCode=130' if name == build.WAKE else b'1.3.2\nversionCode=132'
             self.assertIn(b'version=' + expected + b'\nauthor=abrendan', parts['module.prop'])
             self.assertIn('LICENSE', parts)
             self.assertIn('service.sh', parts)

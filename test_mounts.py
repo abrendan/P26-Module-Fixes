@@ -16,6 +16,8 @@ def check_mounts():
 getprop(){ case "$1" in *sdk) echo 37;; *) echo P26;; esac; }
 chcon(){ :; }
 mount(){
+  # Model a mount frontend silently dropping the recursive flag.
+  if [ "$2" = rbind ]; then command mount -o bind "$3" "$4"; return; fi
   if [ "$2" = overlay ]; then echo 'OverlayFS unavailable'; return 1; fi
   command mount "$@"
 }
@@ -33,7 +35,8 @@ mount(){
             stock = root / 'stock' / target
             payload.mkdir(parents=True)
             (stock / 'config').mkdir(parents=True)
-            (payload / name).write_text('payload')
+            (payload / name).write_bytes(build.files(build.AIO)['system/product/overlay/KeyboardSpace.apk']
+                                         if name.endswith('.apk') else b'keyboard.doNotWakeByDefault = 1\n')
             (stock / 'original').write_text('stock')
             (stock / 'config/stock.xml').write_text('xml')
             checks.extend([

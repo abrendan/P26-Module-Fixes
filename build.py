@@ -63,7 +63,7 @@ done
 def build(name):
     parts = files(name)
     meta = dict(line.split('=', 1) for line in parts['module.prop'].decode().splitlines())
-    version, code = ('1.3', '130') if name == WAKE else ('1.3.1', '131')
+    version, code = ('1.3', '130') if name == WAKE else ('1.3.2', '132')
     if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, version, code, 'abrendan'):
         raise ValueError(f'Check metadata: {name}')
     path = OUT / (NAMES[name] + '.zip')
