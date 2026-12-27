@@ -15,6 +15,7 @@ status() {
 }
 status || fail 'Power service unavailable or unsupported; no change.'
 if [ "$active" != true ]; then
+  [ "$1" != status ] || fail "Ambient suppression is not registered."
   cmd power suppress-ambient-display "$label" true || fail 'Power command failed.'
   status && [ "$active" = true ] || fail 'Could not verify ambient suppression.'
 fi

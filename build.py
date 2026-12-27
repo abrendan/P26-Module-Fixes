@@ -28,6 +28,9 @@ def files(name):
         for item in ('service.sh', 'wake.sh', 'proximity.sh', 'uninstall.sh'):
             parts[item] = (module(WAKE) / item).read_bytes()
     if name in (SPACE, AIO):
+        parts['space.sh'] = (module(SPACE) / 'space.sh').read_bytes()
+        if name == SPACE:
+            parts['service.sh'] = (module(SPACE) / 'service.sh').read_bytes()
         apk = (ROOT / 'overlay/KeyboardSpace.apk').read_bytes()
         if sha256(apk).hexdigest() != (ROOT / 'overlay/SHA256SUMS').read_text().split()[0]:
             raise ValueError('Overlay digest mismatch')
@@ -36,7 +39,7 @@ def files(name):
         for key, prefix in [(WAKE, 'wake'), (KEYS, 'keyboard'), (SPACE, 'space')]:
             parts[prefix + '-install.sh'] = (module(key) / 'customize.sh').read_bytes()
             parts[prefix + '-guide.txt'] = (module(key) / 'README.txt').read_bytes().replace(b'/modules/zinwa_wake_fix/', b'/modules/zinwa_aio/')
-            if key != WAKE:
+            if key == KEYS:
                 parts[prefix + '-check.sh'] = (module(key) / 'action.sh').read_bytes()
     conflicts = ' '.join(k for k in NAMES if k != name) if name == AIO else AIO
     guard = f'''for other in {conflicts}; do
@@ -52,7 +55,7 @@ done
 def build(name):
     parts = files(name)
     meta = dict(line.split('=', 1) for line in parts['module.prop'].decode().splitlines())
-    if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, '1.2', '120', 'abrendan'):
+    if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, '1.2.1', '121', 'abrendan'):
         raise ValueError(f'Check metadata: {name}')
     path = OUT / (NAMES[name] + '.zip')
     with ZipFile(path, 'w') as archive:

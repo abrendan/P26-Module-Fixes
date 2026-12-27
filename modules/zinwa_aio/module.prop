@@ -1,6 +1,6 @@
 id=zinwa_aio
 name=Zinwa All-in-One P26 Fixes
-version=1.2
-versionCode=120
+version=1.2.1
+versionCode=121
 author=abrendan
 description=Wake Fix, Keyboard Wake Fix and Keyboard Space Fix. Reboot to apply. Action checks status. Do not stack with standalone modules.

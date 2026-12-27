@@ -1,6 +1,6 @@
-Zinwa Keyboard Space Fix 1.2 by abrendan | P26/Q25 | LineageOS 24 / Android 17
+Zinwa Keyboard Space Fix 1.2.1 by abrendan | P26/Q25 | LineageOS 24 / Android 17
 
-Use gesture navigation. Install in Magisk, KernelSU or APatch with systemless product mounts, then reboot. No setup or Action tap needed. Do not install the APK separately. Action only checks Android resources.
+Use gesture navigation. Install in Magisk, KernelSU or APatch with systemless product mounts, then reboot. No setup or Action tap needed. Do not install the APK separately. At boot the module attempts to enable its own overlay if disabled and checks the effective resources. Action reports status only.
 
 The code-free product overlay sets input_method_navigation_bar_height to 0dp and config_hideNavBarForKeyboard to true. It does not resize the global navigation bar. Use the Back gesture to dismiss the keyboard and Settings to change input methods. Remove and reboot before switching to button navigation. App-specific padding and custom keyboard buttons may remain. If the overlay is not loaded on your ROM, check Action and report its two values.
 

@@ -1,6 +1,6 @@
 # Zinwa P26 / Q25 root modules
 
-**Version 1.2 · abrendan · GNU GPL v3.0**
+**Version 1.2.1 · abrendan · GNU GPL v3.0**
 
 For LineageOS 24 (Android 17, API 37) on the Zinwa P26 and Q25. Install in Magisk, KernelSU or APatch, **not recovery**.
 
@@ -9,7 +9,7 @@ For LineageOS 24 (Android 17, API 37) on the Zinwa P26 and Q25. Install in Magis
 | ZIP | What it does | Guide |
 | --- | --- | --- |
 | `abrendan_AIO_P26_fixes.zip` | All three fixes in one install. Action checks status. | [AIO guide](modules/zinwa_aio/README.txt) |
-| `abrendan_P26_keyboard_space_fix.zip` | Removes the keyboard-only navigation strip, including the arrow and globe. | [Keyboard Space guide](modules/zinwa_keyboard_space_fix/README.txt) |
+| `abrendan_P26_keyboard_space_fix.zip` | Experimental fix for the strip below the keyboard. Action checks whether Android applied it. | [Keyboard Space guide](modules/zinwa_keyboard_space_fix/README.txt) |
 | `abrendan_P26_keyboard_wake_fix.zip` | Prevents ordinary typing keys from requesting screen wake. Does not block firmware-generated wake events. | [Keyboard Wake guide](modules/zinwa_keyboard_wake_fix/README.txt) |
 | `abrendan_P26_wake_fix.zip` | Experimental mitigation for PIN entry closing after swipe-up. Suppresses ambient display and face-down timeouts, not authentication. | [Wake Fix guide](modules/zinwa_wake_fix/README.txt) |
 

@@ -1,4 +1,4 @@
-Zinwa All-in-One P26 Fixes 1.2 by abrendan | P26/Q25 | LineageOS 24 / Android 17
+Zinwa All-in-One P26 Fixes 1.2.1 by abrendan | P26/Q25 | LineageOS 24 / Android 17
 
 Remove standalone versions and reboot before installing. Use gesture navigation and a root manager with working product and keyboard mounts. Install this single ZIP and reboot. If safe keyboard detection fails, installation aborts rather than installing a partial bundle.
 

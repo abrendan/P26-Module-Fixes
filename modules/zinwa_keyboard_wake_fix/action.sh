@@ -1,5 +1,6 @@
 #!/system/bin/sh
-cd "${0%/*}" || exit 1
+case "$0" in */*) cd "${0%/*}" || exit 1;; esac
+[ -s target.txt ] || { echo "Missing target.txt; reinstall module."; exit 1; }
 idc=$(cat target.txt) || exit 1
 if ! grep -q '^keyboard.doNotWakeByDefault = 1$' "$idc" 2>/dev/null; then
  echo 'Overlay not visible here. Check mounting support and reboot.'; exit 1

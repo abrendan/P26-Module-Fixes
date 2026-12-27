@@ -77,15 +77,54 @@ esac''',
         self.assertEqual((self.work / 'out').read_text(), 'key 30 A\nkey 31 S\nkey 116 POWER WAKE\nkey 143 WAKEUP\n')
 
 
+    def test_overlay_boot_and_read_only_check(self):
+        import build
+        for name in [build.AIO, build.SPACE]:
+            for path, data in build.files(name).items():
+                if path.endswith('.sh') and path != 'proximity.sh':
+                    (self.work / path).write_bytes(data)
+            for tool, body in [('settings', 'echo 2'), ('am', 'echo 0')]:
+                file = self.work / tool
+                file.write_text('#!/bin/sh\n' + body + '\n')
+                file.chmod(0o755)
+            cmd = self.work / 'cmd'
+            if name == build.AIO:
+                cmd.write_text('''#!/bin/sh
+if [ "$1" = overlay ]; then
+ case $2 in
+ list) echo '[ ] dev.abrendan.p26.keyboardspace';;
+ enable) touch requested;;
+ set-priority) test -f requested && touch applied;;
+ lookup) case $6 in
+  *height) if test -f applied; then echo 0.0dip; else echo '@17105531 -> 48.0dip'; fi;;
+  *) if test -f applied; then echo true; else echo false; fi;;
+ esac;;
+ esac
+ exit 0
+fi
+# Reject regular log descriptors just like a restricted Android service.
+if [ -f /dev/stdout ] || [ -f /dev/stderr ]; then exit 1; fi
+''' + cmd.read_text())
+            self.execute('space.sh', 'check', ok=False)
+            self.assertFalse((self.work / 'requested').exists())
+            self.execute('service.sh')
+            self.assertTrue((self.work / 'applied').exists())
+            self.execute('space.sh', 'check')
+            if name == build.AIO:
+                self.assertIn('ambient=yes face-down=yes', (self.work / 'status.log').read_text())
+            for flag in ['requested', 'applied']:
+                (self.work / flag).unlink()
+
+
 class ReleaseTests(unittest.TestCase):
     def test_packages(self):
         import build
         self.assertEqual(len(build.NAMES), 4)
         for name in build.NAMES:
             parts = build.files(name)
-            self.assertIn(b'version=1.2\nversionCode=120\nauthor=abrendan', parts['module.prop'])
+            self.assertIn(b'version=1.2.1\nversionCode=121\nauthor=abrendan', parts['module.prop'])
             self.assertIn('LICENSE', parts)
-            self.assertEqual('service.sh' in parts, name in (build.AIO, build.WAKE))
+            self.assertEqual('service.sh' in parts, name in (build.AIO, build.WAKE, build.SPACE))
             self.assertEqual('system/product/overlay/KeyboardSpace.apk' in parts,
                              name in (build.AIO, build.SPACE))
 
