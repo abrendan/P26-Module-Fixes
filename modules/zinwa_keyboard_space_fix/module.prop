@@ -1,0 +1,6 @@
+id=zinwa_keyboard_space_fix
+name=Zinwa Keyboard Space Fix
+version=1.2
+versionCode=120
+author=abrendan
+description=LineageOS 24 gesture navigation: remove the keyboard-only navigation strip. Reboot to apply. Action checks the overlay.

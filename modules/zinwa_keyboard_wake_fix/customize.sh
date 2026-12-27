@@ -1,4 +1,4 @@
-ui_print "Zinwa Keyboard Wake Fix 1.1 by abrendan"
+ui_print "Zinwa Keyboard Wake Fix 1.2 by abrendan"
 [ "$BOOTMODE" = true ] || abort 'Install from your root manager while Android is running.'
 [ "$(getprop ro.build.version.sdk)" = 37 ] || abort 'Android 17 only.'
 case "$(getprop ro.product.device)" in P26|Q25|p26|q25) ;; *) abort 'Only Zinwa P26/Q25 supported.';; esac

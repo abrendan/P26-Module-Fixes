@@ -1,41 +1,41 @@
-# Zinwa root modules
+# Zinwa P26 / Q25 root modules
 
-**Version 1.1 · Made by abrendan**
+**Version 1.2 · abrendan · GNU GPL v3.0**
 
-Two independent, experimental modules for **Zinwa P26 and Q25** running **LineageOS 24 / Android 17 (API 37)**. Requires Magisk, KernelSU or APatch. No hardware validation of this release yet.
+For LineageOS 24 (Android 17, API 37) on the Zinwa P26 and Q25. Install in Magisk, KernelSU or APatch, **not recovery**. These builds have been checked on a host, not on a physical phone.
 
-| Installable ZIP | Purpose |
+## Choose one installation method
+
+| ZIP | What it does |
 | --- | --- |
-| [zinwa_wake_fix.zip](modules/zinwa_wake_fix/README.txt) | Reduce the intermittent return to the lock screen after swiping up for PIN entry. |
-| [zinwa_keyboard_wake_fix.zip](modules/zinwa_keyboard_wake_fix/README.txt) | Keep typing keys from lighting the display without changing the power key. |
+| [abrendan_AIO_P26_fixes.zip](modules/zinwa_aio/README.txt) | All three fixes in one install. Action checks status. |
+| [abrendan_P26_keyboard_space_fix.zip](modules/zinwa_keyboard_space_fix/README.txt) | Removes the keyboard-only navigation strip, including the arrow and globe. |
+| [abrendan_P26_keyboard_wake_fix.zip](modules/zinwa_keyboard_wake_fix/README.txt) | Prevents ordinary typing keys from requesting screen wake. Does not block firmware-generated wake events. |
+| [abrendan_P26_wake_fix.zip](modules/zinwa_wake_fix/README.txt) | Experimental mitigation for PIN entry closing after swipe-up. Suppresses ambient display and face-down timeouts, not authentication. |
 
-Links above open the individual guides. Build locally or use the individual ZIP assets when published under Releases. **Do not flash GitHub’s source archive.**
+Links open guides. Download the ZIPs from Releases when published, or build below. Do not flash GitHub's source ZIP.
 
-## Installation and removal
+1. Choose AIO **or** individual modules. The two existing standalone IDs are unchanged for upgrades. To switch between AIO and standalone, finish any proximity test, remove the old modules and reboot first.
+2. For Keyboard Space or AIO, enable gesture navigation and disable competing navigation overlays. Both keyboard fixes need systemless mounts (including product for the space fix). On managers where mounting is optional, enable a supported mounting method first.
+3. Install and reboot. No Action tap required. Check typing, Back gesture, PIN entry and power-button wake. The space fix applies across keyboards; use Back to dismiss and Settings to switch keyboards. Keyboard-app padding can remain. Disable and reboot before switching to button navigation.
+4. Disable or remove and reboot to revert. Finish any optional proximity trial first. AOD and notification pulses may stop while Wake Fix or AIO is enabled.
 
-1. Install the desired ZIP in the root manager while Android is running, not in recovery. The IDs are unchanged for upgrades from 1.0. The keyboard module needs systemless file mounts. Avoid competing layout modules.
-2. Reboot. Test one module at a time. Check regular typing, power-button wake, swipe-up and PIN authentication. Do not send anyone a PIN or full device logs.
-3. To undo, finish any active Wake Fix test first, disable or remove the module and reboot.
+**Action differs by module.** Standalone Wake Fix runs the optional 60-second proximity test, which can increase unintended swipes. Other packages report status only. For the optional AIO test see its guide. If keyboard space remains, report the two values printed by Action, not a full system log.
 
-## Changes in 1.1
+## Build
 
-- **Wake Fix:** retains ambient suppression, retries transient failures and disables the face-down timeout detector for the boot. AOD and ambient notifications may stop, and placing the phone face down may no longer shorten its screen timeout. No forced wake, synthetic swipe or authentication changes.
-- **Wake Fix Action:** now runs an optional 60-second test for false proximity readings. It can increase accidental swipes. [Read the test and cleanup instructions first](modules/zinwa_wake_fix/README.txt). The cause of the remaining failures is not confirmed.
-- **Keyboard Wake Fix:** branding and version update only. It uses `keyboard.doNotWakeByDefault` and removes explicit wake flags from a private typing layout when needed. It cannot stop firmware-generated wake events.
-
-## Build and verify
-
-On Linux with Python 3.9+, POSIX `sh` and standard Unix tools:
+With Python 3.9+, POSIX sh and Unix tools:
 
 ```sh
 python3 test.py
 python3 build.py
+(cd dist && sha256sum -c SHA256SUMS)
 ```
 
-The build writes two reproducible ZIPs and `SHA256SUMS` to `dist/`. Upload those three files as release assets, not source commits. Tests simulate Android services, not a real phone.
+Publish the four ZIPs and `dist/SHA256SUMS`. The builder uses the checksum-pinned, signed, resource-only APK under `overlay/`. To rebuild it with your own signing key, put Android SDK Build Tools on PATH, set `ANDROID_JAR` and `KEYSTORE` to absolute paths and run `sh overlay/build.sh` before packaging. Signing keys are not distributed. Remove an existing overlay and reboot before changing signatures.
 
-## References
+## License and references
 
-- [LineageOS PowerManager shell commands](https://github.com/LineageOS/android_frameworks_base/blob/lineage-24.0/services/core/java/com/android/server/power/PowerManagerShellCommand.java) and [SystemUI proximity classifier](https://github.com/LineageOS/android_frameworks_base/blob/lineage-24.0/packages/SystemUI/src/com/android/systemui/classifier/ProximityClassifier.java)
-- [Android keyboard wake policy](https://github.com/LineageOS/android_frameworks_native/blob/lineage-24.0/services/inputflinger/reader/mapper/KeyboardInputMapper.cpp)
-- Both packages include the [Magisk installer stub](https://github.com/topjohnwu/Magisk/blob/master/scripts/module_installer.sh) by topjohnwu and contributors, GPL-3.0. See the bundled installer license.
+GPL-3.0-only; see [LICENSE](LICENSE). The packaged installer stub is from [Magisk](https://github.com/topjohnwu/Magisk/blob/master/scripts/module_installer.sh) by topjohnwu and contributors (GPL v3).
+
+LineageOS sources: [IME caption](https://github.com/LineageOS/android_frameworks_base/blob/lineage-24.0/core/java/android/inputmethodservice/NavigationBarController.java), [inset policy](https://github.com/LineageOS/android_frameworks_base/blob/lineage-24.0/services/core/java/com/android/server/wm/InsetsPolicy.java), [keyboard wake policy](https://github.com/LineageOS/android_frameworks_native/blob/lineage-24.0/services/inputflinger/reader/mapper/KeyboardInputMapper.cpp), [power commands](https://github.com/LineageOS/android_frameworks_base/blob/lineage-24.0/services/core/java/com/android/server/power/PowerManagerShellCommand.java).

@@ -77,5 +77,48 @@ esac''',
         self.assertEqual((self.work / 'out').read_text(), 'key 30 A\nkey 31 S\nkey 116 POWER WAKE\nkey 143 WAKEUP\n')
 
 
+class ReleaseTests(unittest.TestCase):
+    def test_packages(self):
+        import build
+        self.assertEqual(len(build.NAMES), 4)
+        for name in build.NAMES:
+            parts = build.files(name)
+            self.assertIn(b'version=1.2\nversionCode=120\nauthor=abrendan', parts['module.prop'])
+            self.assertIn('LICENSE', parts)
+            self.assertEqual('service.sh' in parts, name in (build.AIO, build.WAKE))
+            self.assertEqual('system/product/overlay/KeyboardSpace.apk' in parts,
+                             name in (build.AIO, build.SPACE))
+
+    def test_space_and_bundle(self):
+        import build
+        import tempfile
+        for module in [build.SPACE, build.AIO]:
+            with tempfile.TemporaryDirectory() as folder:
+                work = Path(folder)
+                for filename, data in build.files(module).items():
+                    path = work / filename
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data)
+                # The real keyboard transform is tested above; simulate discovery here.
+                (work / 'keyboard-install.sh').write_text('touch keyboard-staged\n')
+                installer = (work / 'customize.sh').read_text().replace('/data/adb/', './')
+                setup = '''BOOTMODE=true; MODPATH=$PWD
+abort(){ echo "$1"; exit 1; }; ui_print(){ :; }; set_perm(){ :; }; set_perm_recursive(){ :; }
+getprop(){ case "$1" in *sdk) echo 37;; *) echo P26;; esac; }
+settings(){ cat mode; }
+'''
+                def install(mode):
+                    (work / 'mode').write_text(mode)
+                    return subprocess.run(['sh', '-c', setup + installer], cwd=work,
+                                          capture_output=True, text=True)
+                self.assertNotEqual(install('0').returncode, 0)
+                result = install('2')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((work / 'keyboard-staged').exists(), module == build.AIO)
+                conflict = build.AIO if module == build.SPACE else build.KEYS
+                (work / 'modules' / conflict).mkdir(parents=True)
+                self.assertIn('Remove ' + conflict, install('2').stdout)
+
+
 if __name__ == '__main__':
     unittest.main()

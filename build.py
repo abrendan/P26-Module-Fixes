@@ -1,4 +1,4 @@
-"""Build only the explicitly listed module files, with stable timestamps and modes."""
+"""Assemble four reproducible Magisk-compatible archives from shared sources."""
 from hashlib import sha256
 from pathlib import Path
 from subprocess import run
@@ -6,28 +6,64 @@ from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
-COMMON = ['module.prop', 'README.txt', 'action.sh', 'customize.sh',
-          'META-INF/com/google/android/update-binary', 'META-INF/com/google/android/updater-script']
-MODULES = {'zinwa_keyboard_wake_fix': [],
-           'zinwa_wake_fix': ['proximity.sh', 'wake.sh', 'service.sh', 'uninstall.sh']}
+WAKE = 'zinwa_wake_fix'
+KEYS = 'zinwa_keyboard_wake_fix'
+SPACE = 'zinwa_keyboard_space_fix'
+AIO = 'zinwa_aio'
+NAMES = {m: 'abrendan_P26_' + m.removeprefix('zinwa_') for m in (WAKE, KEYS, SPACE)}
+NAMES[AIO] = 'abrendan_AIO_P26_fixes'
 
 
-def build(name, extras):
-    src = ROOT / 'modules' / name
-    meta = dict(line.split('=', 1) for line in (src / 'module.prop').read_text().splitlines())
-    if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, '1.1', '110', 'abrendan'):
+def files(name):
+    def module(key):
+        return ROOT / 'modules' / key
+
+    src = module(name)
+    parts = {item: (src / item).read_bytes() for item in ('module.prop', 'README.txt', 'action.sh', 'customize.sh')}
+    parts['LICENSE'] = (ROOT / 'LICENSE').read_bytes()
+    for filename in ('update-binary', 'updater-script'):
+        path = 'META-INF/com/google/android/' + filename
+        parts[path] = (module(WAKE) / path).read_bytes()
+    if name in (WAKE, AIO):
+        for item in ('service.sh', 'wake.sh', 'proximity.sh', 'uninstall.sh'):
+            parts[item] = (module(WAKE) / item).read_bytes()
+    if name in (SPACE, AIO):
+        apk = (ROOT / 'overlay/KeyboardSpace.apk').read_bytes()
+        if sha256(apk).hexdigest() != (ROOT / 'overlay/SHA256SUMS').read_text().split()[0]:
+            raise ValueError('Overlay digest mismatch')
+        parts['system/product/overlay/KeyboardSpace.apk'] = apk
+    if name == AIO:
+        for key, prefix in [(WAKE, 'wake'), (KEYS, 'keyboard'), (SPACE, 'space')]:
+            parts[prefix + '-install.sh'] = (module(key) / 'customize.sh').read_bytes()
+            parts[prefix + '-guide.txt'] = (module(key) / 'README.txt').read_bytes().replace(b'/modules/zinwa_wake_fix/', b'/modules/zinwa_aio/')
+            if key != WAKE:
+                parts[prefix + '-check.sh'] = (module(key) / 'action.sh').read_bytes()
+    conflicts = ' '.join(k for k in NAMES if k != name) if name == AIO else AIO
+    guard = f'''for other in {conflicts}; do
+  for base in /data/adb/modules /data/adb/modules_update; do
+    [ ! -d "$base/$other" ] || abort "Remove $other and reboot before switching packages."
+  done
+done
+'''
+    parts['customize.sh'] = guard.encode() + parts['customize.sh']
+    return parts
+
+
+def build(name):
+    parts = files(name)
+    meta = dict(line.split('=', 1) for line in parts['module.prop'].decode().splitlines())
+    if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, '1.2', '120', 'abrendan'):
         raise ValueError(f'Check metadata: {name}')
-    path = OUT / (name + '.zip')
+    path = OUT / (NAMES[name] + '.zip')
     with ZipFile(path, 'w') as archive:
-        for item in COMMON + extras + ['Magisk-LICENSE.txt']:
-            source = (ROOT if item == 'Magisk-LICENSE.txt' else src) / item
+        for item, data in sorted(parts.items()):
             executable = item.endswith(('.sh', 'update-binary'))
             if executable:
-                run(['sh', '-n', source], check=True)
+                run(['sh', '-n'], input=data, check=True)
             info = ZipInfo(item)
             info.create_system = 3
             info.external_attr = (0o100755 if executable else 0o100644) << 16
-            archive.writestr(info, source.read_bytes())
+            archive.writestr(info, data)
     with ZipFile(path) as archive:
         if archive.testzip() is not None:
             raise ValueError('Corrupt archive')
@@ -36,6 +72,6 @@ def build(name, extras):
 
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
-    sums = ''.join(build(*entry) for entry in MODULES.items())
+    sums = ''.join(build(name) for name in NAMES)
     (OUT / 'SHA256SUMS').write_text(sums)
     print(sums, end='')

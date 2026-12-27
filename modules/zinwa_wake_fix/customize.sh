@@ -1,4 +1,4 @@
-ui_print "Zinwa Wake Fix 1.1 by abrendan"
+ui_print "Zinwa Wake Fix 1.2 by abrendan"
 [ "$BOOTMODE" = true ] || abort 'Install in the root manager app, not recovery.'
 [ "$(getprop ro.build.version.sdk)" = 37 ] || abort 'Android 17 (API 37) required.'
 case "$(getprop ro.product.device)" in P26|Q25|p26|q25) ;; *) abort 'Requires a Zinwa P26 or Q25.';; esac

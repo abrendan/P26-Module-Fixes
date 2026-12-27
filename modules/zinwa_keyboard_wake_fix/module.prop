@@ -1,6 +1,6 @@
 id=zinwa_keyboard_wake_fix
 name=Zinwa Keyboard Wake Fix
-version=1.1
-versionCode=110
+version=1.2
+versionCode=120
 author=abrendan
 description=Android 17 P26/Q25: systemless internal keyboard wake opt-out. Requires working module mounts. Reboot after install or removal. Action checks active configuration.

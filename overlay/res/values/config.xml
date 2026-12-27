@@ -1,0 +1,5 @@
+<resources>
+    <!-- IME caption (arrow and globe), then the separate system inset sent to the IME. -->
+    <dimen name="input_method_navigation_bar_height">0dp</dimen>
+    <bool name="config_hideNavBarForKeyboard">true</bool>
+</resources>

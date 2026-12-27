@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.abrendan.p26.keyboardspace" android:versionCode="120" android:versionName="1.2">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="999"/>
+    <application android:hasCode="false" android:label="abrendan P26 Keyboard Space Fix"/>
+</manifest>
