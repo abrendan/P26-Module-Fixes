@@ -2,7 +2,7 @@
 
 **Version 1.2 · abrendan · GNU GPL v3.0**
 
-For LineageOS 24 (Android 17, API 37) on the Zinwa P26 and Q25. Install in Magisk, KernelSU or APatch, **not recovery**. These builds have been checked on a host, not on a physical phone.
+For LineageOS 24 (Android 17, API 37) on the Zinwa P26 and Q25. Install in Magisk, KernelSU or APatch, **not recovery**.
 
 ## Choose one installation method
 
