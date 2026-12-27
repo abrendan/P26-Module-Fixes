@@ -1,8 +1,6 @@
-# Zinwa P26 / Q25 root modules
+# Zinwa P26 root modules
 
-**[Download v1.3.2](https://github.com/abrendan/P26-Module-Fixes/releases/tag/v1.3.2)** · by abrendan · [GPL v3.0](LICENSE)
-
-For rooted Zinwa P26 and Q25 phones running **LineageOS 24 (Android 17)**. Install through KernelSU-Next, Magisk or APatch. KernelSU-Next doesn't need Hybrid Mount or another mounting module.
+For rooted Zinwa P26 phones running **LineageOS 24 (Android 17)**. Install through KernelSU-Next, Magisk or APatch. KernelSU-Next doesn't need Hybrid Mount or another mounting module.
 
 ## Which problem do you have?
 
@@ -47,7 +45,7 @@ On AIO, tap **Action** after boot to see what Android loaded. Check the phone to
 
 **Standalone Wake Fix is different:** its Action button starts an optional 60-second proximity test that can allow accidental swipes. Read the [Wake Fix guide](modules/zinwa_wake_fix/README.txt) first and let the test finish before removing the module.
 
-AIO was tested on a P26 with KernelSU-Next. Android loaded both keyboard changes and confirmed the power settings. The Q25 and other root managers haven't been verified in this test. If something fails, share the relevant Action output, phone model, ROM and root manager version.
+AIO was tested on a P26 with KernelSU-Next. Android loaded both keyboard changes and confirmed the power settings. Other root managers haven't been verified in this test. If something fails, share the relevant Action output, phone model, ROM and root manager version.
 
 ## Undo the changes
 
