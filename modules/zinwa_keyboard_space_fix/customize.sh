@@ -1,4 +1,4 @@
-ui_print 'Zinwa Keyboard Space Fix 1.3 by abrendan'
+ui_print 'Zinwa Keyboard Space Fix 1.3.1 by abrendan'
 [ "$BOOTMODE" = true ] || abort 'Install in a root manager, not recovery.'
 [ "$(getprop ro.build.version.sdk)" = 37 ] || abort 'Requires Android 17.'
 case "$(getprop ro.product.device)" in P26|Q25|p26|q25) ;; *) abort 'Requires a Zinwa P26 or Q25.';; esac

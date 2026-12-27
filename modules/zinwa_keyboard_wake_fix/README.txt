@@ -1,4 +1,4 @@
-Zinwa Keyboard Wake Fix 1.3 by abrendan | Android 17, LineageOS 24, P26 / Q25
+Zinwa Keyboard Wake Fix 1.3.1 by abrendan | Android 17, LineageOS 24, P26 / Q25
 
 Install from Magisk, KernelSU or APatch's modules screen while booted, then reboot. KernelSU-Next uses built-in mounts without a helper. Magisk and APatch use native mounts. Not for recovery or fastboot. Disable competing keyboard layout modules first. If a separate configuration needs to be kept, do not stack these modules. Reinstall after removing this module and rebooting following a major ROM layout change.
 

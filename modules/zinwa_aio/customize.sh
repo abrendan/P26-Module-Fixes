@@ -1,4 +1,4 @@
-ui_print 'Zinwa All-in-One P26 Fixes 1.3 by abrendan'
+ui_print 'Zinwa All-in-One P26 Fixes 1.3.1 by abrendan'
 # Keyboard setup sets recursive permissions; restore script modes afterwards.
 . "$MODPATH/space-install.sh"
 . "$MODPATH/wake-install.sh"

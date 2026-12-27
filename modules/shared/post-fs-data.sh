@@ -10,32 +10,35 @@ base=$(pwd -P) || exit 1
 [ "$(getprop ro.build.version.sdk)" = 37 ] || { echo 'Unsupported Android version'; exit 1; }
 case "$(getprop ro.product.device)" in P26|Q25|p26|q25) ;; *) exit 1;; esac
 
-# Fallback for kernels without OverlayFS. Build a complete mirror off to the
+# Avoid depending on OverlayFS. Build a complete mirror off to the
 # side before publishing it; never cover a live directory with an empty one.
 mirror() (
+  fail_step() { echo "Mirror failed ($file): $1"; exit 1; }
   stage="$base/.mirror"
-  mkdir -p "$stage" || exit 1
-  mount -t tmpfs -o mode=0755,nosuid,nodev,noexec,size=1m tmpfs "$stage" || exit 1
+  mkdir -p "$stage" || fail_step staging
+  mount -t tmpfs -o mode=0755,nosuid,nodev,noexec,size=1m tmpfs "$stage" || fail_step tmpfs
   trap 'umount -l "$stage"' EXIT
-  chcon "$context" "$stage" || exit 1
+  chcon "$context" "$stage" || fail_step labeling
   for entry in "$dir"/* "$dir"/.[!.]* "$dir"/..?*; do
     [ -e "$entry" ] || [ -L "$entry" ] || continue
     out="$stage/${entry##*/}"
     if [ -L "$entry" ]; then
-      ln -s "$(readlink "$entry")" "$out" || exit 1
+      ln -s "$(readlink "$entry")" "$out" || fail_step "preserving ${entry##*/}"
       continue
     elif [ -d "$entry" ]; then
-      mkdir "$out" || exit 1
+      mkdir "$out" || fail_step "preserving ${entry##*/}"
     elif [ -f "$entry" ]; then
-      touch "$out" || exit 1
+      touch "$out" || fail_step "preserving ${entry##*/}"
     else
-      exit 1
+      fail_step "unsupported ${entry##*/}"
     fi
-    mount -o bind "$entry" "$out" || exit 1
+    mount -o bind "$entry" "$out" || fail_step "preserving ${entry##*/}"
   done
-  touch "$stage/$file" && mount -o bind "$src" "$stage/$file" || exit 1
-  mount -o remount,ro,nosuid,nodev,noexec "$stage" || exit 1
-  mount -o rbind "$stage" "$dir" || exit 1
+  touch "$stage/$file" && mount -o bind "$src" "$stage/$file" || fail_step payload
+  # A one-argument remount relies on mount-table discovery, which can fail
+  # during early boot. Supply both source and filesystem type explicitly.
+  mount -t tmpfs -o remount,ro,nosuid,nodev,noexec tmpfs "$stage" || fail_step read-only
+  mount -o rbind "$stage" "$dir" || fail_step recursive-bind
 )
 
 # Use a file bind for replacements, and merge just one leaf directory for
@@ -53,14 +56,16 @@ attach() (
   else
     [ ! -e "$target" ] || exit 1
     point=$dir
-    if mount -t overlay -o "ro,nosuid,nodev,noexec,lowerdir=${src%/*}:$dir" overlay "$dir"; then
-      kind=overlay
-    else
-      mirror || exit 1
+    if mirror; then
       kind=mirror
+    else
+      echo "Trying OverlayFS: $file"
+      mount -t overlay -o "ro,nosuid,nodev,noexec,lowerdir=${src%/*}:$dir" overlay "$dir" || exit 1
+      kind=overlay
     fi
   fi
   if ! cmp -s "$src" "$target"; then
+    echo "Content verification failed: $file ($kind)"
     umount -l "$point"
     exit 1
   fi
@@ -81,7 +86,7 @@ keyboard() {
   fi
   attach "$path" "$cfg"
 }
-echo 'KernelSU standalone mounts'
+echo 'KernelSU standalone mounts 1.3.1'
 failed=0
 if [ -f target.txt ]; then keyboard || { echo 'Keyboard mount failed'; failed=1; }; fi
 if [ -f space.sh ]; then

@@ -154,7 +154,8 @@ mount(){
     bind) cp "$3" "$4";;
     overlay) [ -f overlay ] && cp "$src" "$target";;
     rbind) cp -r "$3/." "$4/";;
-    tmpfs|remount,*) return 0;;
+    tmpfs) [ ! -f overlay ] || return 1
+      case "$4" in remount,*) [ "$5" = tmpfs ] && [ -n "$6" ] && [ ! -f remount-denied ];; esac;;
     *) return 1;;
   esac
 }
@@ -177,6 +178,9 @@ mount(){
         self.assertIn('Product overlay mount failed', log)
         self.assertNotIn('Verified', log)
         self.assertEqual(self.simulate('disable'), (0, ''))
+        code, log = self.simulate('remount-denied')
+        self.assertNotEqual(code, 0)
+        self.assertIn('Mirror failed (KeyboardSpace.apk): read-only', log)
 
 
 class ReleaseTests(unittest.TestCase):
@@ -185,7 +189,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(len(build.NAMES), 4)
         for name in build.NAMES:
             parts = build.files(name)
-            self.assertIn(b'version=1.3\nversionCode=130\nauthor=abrendan', parts['module.prop'])
+            expected = b'1.3\nversionCode=130' if name == build.WAKE else b'1.3.1\nversionCode=131'
+            self.assertIn(b'version=' + expected + b'\nauthor=abrendan', parts['module.prop'])
             self.assertIn('LICENSE', parts)
             self.assertIn('service.sh', parts)
             self.assertEqual('post-fs-data.sh' in parts, name != build.WAKE)

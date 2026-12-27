@@ -63,7 +63,8 @@ done
 def build(name):
     parts = files(name)
     meta = dict(line.split('=', 1) for line in parts['module.prop'].decode().splitlines())
-    if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, '1.3', '130', 'abrendan'):
+    version, code = ('1.3', '130') if name == WAKE else ('1.3.1', '131')
+    if (meta['id'], meta['version'], meta['versionCode'], meta['author']) != (name, version, code, 'abrendan'):
         raise ValueError(f'Check metadata: {name}')
     path = OUT / (NAMES[name] + '.zip')
     with ZipFile(path, 'w') as archive:

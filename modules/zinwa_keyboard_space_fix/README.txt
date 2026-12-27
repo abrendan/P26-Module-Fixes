@@ -1,4 +1,4 @@
-Zinwa Keyboard Space Fix 1.3 by abrendan | P26/Q25 | LineageOS 24 / Android 17
+Zinwa Keyboard Space Fix 1.3.1 by abrendan | P26/Q25 | LineageOS 24 / Android 17
 
 Use gesture navigation. Install in Magisk, KernelSU-Next or APatch, then reboot. KernelSU-Next uses the included mount script. No setup or Action tap needed. Do not install the APK separately. At boot the module attempts to enable its own overlay if disabled and checks the effective resources. Action reports status only.
 
